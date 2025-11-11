@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Energy Data Input - Power Pulse</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/data_input.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <h1>Power Pulse</h1>
+            <span class="subtitle">Energy Data Input</span>
+        </div>
+        <div class="nav-controls">
+            <a href="/" class="btn-secondary">View Dashboard</a>
+        </div>
+    </nav>
+
+    <div class="data-input-container">
+        <div class="input-panel">
+            <h2>Upload Energy Consumption Data</h2>
+            
+            <div class="upload-section">
+                <h3>CSV File Upload</h3>
+                <form id="csvUploadForm" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label for="csvFile">Select CSV File:</label>
+                        <input type="file" id="csvFile" accept=".csv" required>
+                    </div>
+                    <button type="submit" class="btn-primary">Upload CSV</button>
+                </form>
+                
+                <div class="csv-format">
+                    <h4>Required CSV Format:</h4>
+                    <p>Your CSV file should have these columns:</p>
+                    <code>zone,consumption,building_type,date</code>
+                    <p><strong>Example:</strong></p>
+                    <pre>zone,consumption,building_type,date
+Zone A,45000,Industrial,2024-01-15
+Zone B,52000,Commercial,2024-01-15</pre>
+                </div>
+            </div>
+        </div>
+
+        <div class="data-list">
+            <h3>Recent Entries</h3>
+            <div id="dataEntries"></div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('csvUploadForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const fileInput = document.getElementById('csvFile');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                alert('Please select a CSV file');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('csvFile', file);
+
+            try {
+                const response = await fetch('/api/upload_csv', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                
+                if (response.ok) {
+                    alert(`CSV uploaded successfully! Added ${result.count} records.`);
+                    document.getElementById('csvUploadForm').reset();
+                    loadRecentEntries();
+                } else {
+                    alert('Error: ' + result.error);
+                }
+            } catch (error) {
+                alert('Error uploading file: ' + error.message);
+            }
+        });
+
+        async function loadRecentEntries() {
+            try {
+                const response = await fetch('/api/recent_data');
+                const data = await response.json();
+                
+                const entriesDiv = document.getElementById('dataEntries');
+                entriesDiv.innerHTML = `<p>Total Records: ${data.length}</p>` + 
+                data.slice(-5).map(entry => `
+                    <div class="data-entry">
+                        <strong>${entry.zone}</strong> - ${entry.consumption} kWh
+                        <br><small>${entry.date} | ${entry.building_type}</small>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading entries:', error);
+            }
+        }
+
+        // Load recent entries on page load
+        loadRecentEntries();
+    </script>
+</body>
+</html>

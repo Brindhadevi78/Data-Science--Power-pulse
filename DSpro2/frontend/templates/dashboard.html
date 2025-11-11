@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Energy Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <h1>Power Pulse</h1>
+            <span class="subtitle">Real-time City-wide Energy Monitoring</span>
+        </div>
+        <div class="nav-controls">
+            <a href="/data_input" class="btn-secondary">Add Data</a>
+            <button id="refreshBtn" class="btn-primary">Refresh Data</button>
+        </div>
+    </nav>
+
+    <div class="insights-panel">
+        <div class="insights-header">
+            <h3>Energy Insights & Recommendations</h3>
+            <button id="generateInsights" class="btn-primary">Generate New Insights</button>
+        </div>
+        <div class="insights-grid" id="insights-grid">
+            <div class="insight-card efficiency">
+                <div class="insight-icon">💡</div>
+                <div class="insight-content">
+                    <h4>Peak Usage Alert</h4>
+                    <p>Podanur zone shows 23% higher consumption than average. Consider load balancing.</p>
+                </div>
+            </div>
+            <div class="insight-card savings">
+                <div class="insight-icon">💰</div>
+                <div class="insight-content">
+                    <h4>Cost Savings Opportunity</h4>
+                    <p>Switching to LED lighting could save ₹2.3L annually across all zones.</p>
+                </div>
+            </div>
+            <div class="insight-card forecast">
+                <div class="insight-icon">📈</div>
+                <div class="insight-content">
+                    <h4>Demand Forecast</h4>
+                    <p>15% increase expected next month due to textile industry expansion.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="metrics-overview">
+        <div class="metric-card">
+            <div class="metric-icon energy"></div>
+            <div class="metric-content">
+                <h3 id="total-consumption">0</h3>
+                <p>Total Consumption (kWh)</p>
+            </div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-icon zone"></div>
+            <div class="metric-content">
+                <h3 id="peak-zone">-</h3>
+                <p>Peak Consumption Zone</p>
+            </div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-icon alert"></div>
+            <div class="metric-content">
+                <h3 id="anomaly-count">0</h3>
+                <p>Active Anomalies</p>
+            </div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-icon efficiency"></div>
+            <div class="metric-content">
+                <h3 id="efficiency-score">85%</h3>
+                <p>City Efficiency Score</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="chart-container large">
+            <div class="chart-header">
+                <h3>Zone Energy Heatmap</h3>
+            </div>
+            <div id="zone-heatmap" class="chart-content"></div>
+        </div>
+
+        <div class="chart-container">
+            <div class="chart-header">
+                <h3>Consumption Trends</h3>
+            </div>
+            <canvas id="trendsChart" class="chart-content"></canvas>
+        </div>
+
+        <div class="chart-container">
+            <div class="chart-header">
+                <h3>Building Type Distribution</h3>
+            </div>
+            <canvas id="buildingChart" class="chart-content"></canvas>
+        </div>
+
+        <div class="chart-container">
+            <div class="chart-header">
+                <h3>Appliance Breakdown</h3>
+            </div>
+            <canvas id="applianceChart" class="chart-content"></canvas>
+        </div>
+
+        <div class="chart-container large">
+            <div class="chart-header">
+                <h3>Energy Forecast (Next 7 Days)</h3>
+            </div>
+            <canvas id="forecastChart" class="chart-content"></canvas>
+        </div>
+
+        <div class="alert-panel">
+            <div class="chart-header">
+                <h3>Anomaly Alerts</h3>
+                <span class="alert-badge" id="alert-badge">0</span>
+            </div>
+            <div id="alerts-list" class="alerts-content"></div>
+        </div>
+    </div>
+
+    <div class="zone-details">
+        <h3>Zone Performance Details</h3>
+        <div class="zone-grid" id="zone-grid"></div>
+    </div>
+
+
+
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+</body>
+</html>
